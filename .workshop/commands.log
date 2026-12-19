@@ -17,3 +17,4 @@
 1797668375	0	.	mkdir -p ~/.local/bin && mv "/tmp/gh_${v}_linux_amd64/bin/gh" ~/.local/bin/ && gh --version
 1797668379	0	.	gh
 1797690447	0	.	code --install-extension ./workshop-lens.vsix 
+1797690563	0	.	/usr/local/bin/python /workspaces/testcodespaces/launch.py
