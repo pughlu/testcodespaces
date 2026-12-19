@@ -32,7 +32,7 @@ def show():
 
 # Edit the loop below. Save before running.
 distance = 6
-for step in range(2):
+for step in range(4):
     forward(distance)
     right()
 
