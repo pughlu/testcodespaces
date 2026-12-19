@@ -18,3 +18,4 @@
 1797668379	0	.	gh
 1797690447	0	.	code --install-extension ./workshop-lens.vsix 
 1797690563	0	.	/usr/local/bin/python /workspaces/testcodespaces/launch.py
+1797691806	0	.	code --install-extension ./workshop-lens.vsix 
