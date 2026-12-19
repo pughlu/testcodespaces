@@ -1,0 +1,6 @@
+ls
+python --version
+python hello.py
+check
+git_helper --status
+git_helper --commit

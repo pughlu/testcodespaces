@@ -1,0 +1,10 @@
+{
+    "files.exclude": {
+        "**/.devcontainer": true,
+        "**/.profile": true,
+        "**/.vscode": true,
+        "**/.gitignore": true,
+        "**/__pycache__": true,
+        "**/.pytest_cache": true
+    }
+}

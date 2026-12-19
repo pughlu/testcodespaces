@@ -1,0 +1,108 @@
+# Workshop terminal settings. Sourced from ~/.bashrc by setup.sh.
+[[ $- == *i* ]] || return
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# --- History: kept across restarts and rebuilds, with times --------------
+HISTFILE=$WS_HISTFILE
+HISTSIZE=5000
+HISTFILESIZE=10000
+HISTTIMEFORMAT='%F %T  '
+if [[ $(ws_mode) == course ]]; then
+    HISTCONTROL=
+else
+    HISTCONTROL=ignorespace   # start a command with a space to keep it out
+fi
+shopt -s histappend cmdhist checkwinsize
+
+# --- Prompt: where you are, the git branch, and red ✗ after an error -----
+shopt -u promptvars
+__ws_last_hist=
+__ws_revived=0
+__ws_warned=
+
+__ws_prompt() {
+    local status=$? line dir branch mark=""
+    history -a
+
+    # Log each new command: time, exit status, folder, command.
+    line=$(HISTTIMEFORMAT= builtin history 1)
+    if [[ $line =~ ^\ *([0-9]+)\*?\ +(.*)$ ]]; then
+        if [[ -n $__ws_last_hist && ${BASH_REMATCH[1]} != "$__ws_last_hist" ]]; then
+            local cmd=${BASH_REMATCH[2]}
+            printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$status" "${PWD/#$WS_ROOT/.}" \
+                "${cmd//$'\n'/ }" >> "$WS_CMDLOG"
+        fi
+        __ws_last_hist=${BASH_REMATCH[1]}
+    fi
+
+    dir=$PWD
+    if [[ $dir == "$WS_ROOT"* ]]; then dir="$WS_NAME${dir#"$WS_ROOT"}"
+    elif [[ $dir == "$HOME"* ]]; then dir="~${dir#"$HOME"}"; fi
+    dir=${dir//\\/\\\\}
+    branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+    (( status != 0 )) && mark='\[\e[1;31m\]✗ '
+    PS1="\[\e[1;34m\]$dir\[\e[0m\]${branch:+ \[\e[36m\]($branch)\[\e[0m\]} $mark\[\e[0m\]\$ "
+
+    # Once a minute, make sure the autosave supervisor is running.
+    if (( SECONDS - __ws_revived >= 60 || __ws_revived == 0 )); then
+        __ws_revived=$SECONDS
+        ( ws_ensure_supervisor )
+    fi
+    # Say once per terminal if backups to GitHub are paused.
+    if [[ -z $__ws_warned && $(ws_status_get state) == paused ]]; then
+        __ws_warned=1
+        echo -e "\e[33mAutosave: $(ws_status_get message)\e[0m"
+    fi
+}
+# The first prompt only notes where history ends (bash loads the history
+# file after .bashrc), so earlier sessions' commands aren't logged again.
+PROMPT_COMMAND="__ws_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+
+# --- Friendlier messages for common beginner mistakes --------------------
+command_not_found_handle() {
+    local c=$1
+    if [[ $2 == "=" || $c == *=* || $c == *"("* ]]; then
+        echo "That looks like Python code, but this is the terminal (bash)."
+        echo "Put Python code in a .py file and run it with:  python yourfile.py"
+        echo "Or type  python  to start Python, and exit() to come back."
+    else
+        case $c in
+            *.py)  echo "To run a Python file, type:  python $c" ;;
+            py)    echo "On this computer Python is called python, e.g.  python hello.py" ;;
+            cls)   echo "To clear the terminal, type:  clear" ;;
+            quit|exit\(\)|quit\(\)) echo "You're in the terminal, not Python. To close it, type exit." ;;
+            git-helper|githelper|git_help*) echo "Did you mean:  git_helper --help" ;;
+            *)     echo "bash: $c: command not found" ;;
+        esac
+    fi
+    return 127
+}
+
+python() {
+    if (( $# == 0 )) && [[ -t 0 ]]; then
+        echo "Starting Python. Type exit() or press Ctrl+D to return to the terminal."
+    fi
+    command python "$@"
+}
+python3() { python "$@"; }
+alias ll='ls -la'
+
+# --- Welcome, once each time the codespace starts -------------------------
+if [[ ! -e /tmp/workshop-welcome-$WS_NAME ]]; then
+    : > "/tmp/workshop-welcome-$WS_NAME"
+    echo -e "\e[1m$WS_NAME\e[0m"
+    echo "  Run a file:       python hello.py"
+    [[ -d $WS_ROOT/ref_output ]] && echo "  Check your work:  check"
+    echo "  Save to GitHub:   git_helper --commit"
+    echo "  More commands:    git_helper --help"
+    if [[ $(ws_mode) == course ]]; then
+        echo -e "\e[2m  This workshop saves automatic snapshots of your files and a log of"
+        echo -e "  terminal commands to the 'autosave' branch, for your instructor.\e[0m"
+    elif [[ $(ws_autosave) == on ]]; then
+        echo -e "\e[2m  Automatic backup is on (git_helper --status).\e[0m"
+    fi
+    echo "  Tip: press the up arrow for earlier commands."
+    echo
+fi

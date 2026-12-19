@@ -1,0 +1,1 @@
+These files set up the workshop environment. Please don't edit them.
