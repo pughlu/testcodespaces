@@ -1,0 +1,2 @@
+This branch holds automatic snapshots of the workspace.
+Do not edit it: changes here are overwritten.
