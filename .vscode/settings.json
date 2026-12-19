@@ -1,4 +1,10 @@
 {
+    "[markdown]": {
+    "editor.stickyScroll.enabled": false,
+    "editor.wordWrap": "on",
+    "editor.lineNumbers": "off",
+    "editor.minimap.enabled": false
+},
     "files.exclude": {
         "**/.gitignore": true,
         "**/__pycache__": true,
