@@ -1,0 +1,9 @@
+1797666225	0	.	python hello.py
+1797666237	0	.	python hello.py
+1797666241	0	.	check
+1797666282	1	.	git_helper --status
+1797666302	0	.	git_helper --autosave on
+1797666340	1	.	git_helper --status
+1797666419	0	.	git_helper
+1797666824	0	.	git_helper --history repo
+1797666828	0	.	code --install-extension ./comm109-workshop-7.vsix
