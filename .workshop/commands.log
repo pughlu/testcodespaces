@@ -16,3 +16,4 @@
 1797668351	100	.	sudo apt-get install gh
 1797668375	0	.	mkdir -p ~/.local/bin && mv "/tmp/gh_${v}_linux_amd64/bin/gh" ~/.local/bin/ && gh --version
 1797668379	0	.	gh
+1797690447	0	.	code --install-extension ./workshop-lens.vsix 
